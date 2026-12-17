@@ -1,4 +1,14 @@
-# CareerLaunch — Internship and Job Portal (Full MERN Stack)
+# CareerLaunch — Internship & Job Portal
+
+> A full-stack college project for internship discovery, student applications and administrative job management.
+
+![React](https://img.shields.io/badge/React-61DAFB?style=flat-square&logo=react&logoColor=white) ![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white) ![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=flat-square&logo=mongodb&logoColor=white) ![Express](https://img.shields.io/badge/Express-444444?style=flat-square&logo=express&logoColor=white)
+
+**Highlights:** Student and admin dashboards · JWT authentication · MongoDB persistence · application tracking.
+
+**Scope:** Local demonstration project; seeded accounts and job listings are for demonstration, not a live hiring service.
+
+---
 
 A complete MERN stack (MongoDB, Express, React, Node.js) internship and job portal built as a college project. Designed for college students and freshers seeking internships, full-time trainee positions, and entry-level jobs with real database persistence, JWT authentication, and role-based access control.
 
@@ -8,7 +18,7 @@ A complete MERN stack (MongoDB, Express, React, Node.js) internship and job port
 
 ### 1. MongoDB Database Persistence & Schema Design
 - **Users Collection (`users`)**: Stores registered student and administrator accounts with bcrypt hashed passwords and unique indexed emails.
-- **Jobs Collection (`jobs`)**: Stores 12+ verified student jobs with compound indexing on `(title, company)` and category/location/type indexing.
+- **Jobs Collection (`jobs`)**: Stores 12+ seeded student job listings with compound indexing on `(title, company)` and category/location/type indexing.
 - **Saved Jobs Collection (`savedjobs`)**: Bookmarks associated with authenticated user ID, enforced with compound unique index `{ user: 1, job: 1 }`.
 - **Applications Collection (`applications`)**: Tracks student applications with resume links, cover notes, and reference IDs. Enforced with compound unique index `{ user: 1, job: 1 }` to prevent duplicate applications at the database level.
 - **Profiles Collection (`profiles`)**: Stores 1-to-1 student profile documents with technical skills, academic history, and contact links.
