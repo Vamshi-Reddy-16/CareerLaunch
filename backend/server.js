@@ -14,6 +14,7 @@ const Profile = require("./models/Profile");
 const { verifyToken, requireAdmin } = require("./middleware/auth");
 const seedDatabase = require("./seed");
 const { buildJobFilter } = require("./lib/jobFilters");
+const { jobPayload } = require("./lib/jobPayload");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -296,16 +297,10 @@ app.get("/api/jobs/:id", async (req, res) => {
 // POST /api/jobs - Create a new job (ADMIN ONLY)
 app.post("/api/jobs", verifyToken, requireAdmin, async (req, res) => {
   try {
-    const { title, company, category, location, type, pay, summary, about, responsibilities, requirements, skills } = req.body;
-
-    if (!title || !company || !category || !location || !type || !pay || !summary || !about) {
-      return res.status(400).json({ error: "All required job fields must be provided." });
-    }
-
-    const newJob = await Job.create({
-      ...req.body,
-      createdBy: req.user._id,
-    });
+    let payload;
+    try { payload = jobPayload(req.body); }
+    catch (err) { return res.status(400).json({ error: err.message }); }
+    const newJob = await Job.create({ ...payload, createdBy: req.user._id });
 
     res.status(201).json({ message: "Job created successfully", job: newJob });
   } catch (err) {
@@ -321,7 +316,10 @@ app.put("/api/jobs/:id", verifyToken, requireAdmin, async (req, res) => {
       return res.status(404).json({ error: "Job not found" });
     }
 
-    const updatedJob = await Job.findByIdAndUpdate(job._id, { $set: req.body }, { new: true });
+    let payload;
+    try { payload = jobPayload(req.body, { partial: true }); }
+    catch (err) { return res.status(400).json({ error: err.message }); }
+    const updatedJob = await Job.findByIdAndUpdate(job._id, { $set: payload }, { new: true, runValidators: true });
     res.json({ message: "Job updated successfully", job: updatedJob });
   } catch (err) {
     res.status(500).json({ error: "Failed to update job. " + err.message });
