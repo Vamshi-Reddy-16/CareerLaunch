@@ -43,7 +43,7 @@ async function findJobByIdOrLegacy(identifier) {
 mongoose
   .connect(MONGODB_URI)
   .then(async () => {
-    console.log(`Connected to MongoDB successfully at ${MONGODB_URI}`);
+    console.log("Connected to MongoDB successfully");
     // Check and seed default jobs & accounts if needed
     try {
       if (!productionMode()) await seedDatabase();
@@ -52,7 +52,7 @@ mongoose
     }
   })
   .catch((err) => {
-    console.error(`MongoDB connection error (${MONGODB_URI}):`, err.message);
+    console.error("MongoDB connection error:", err.name || "Error");
   });
 
 // ================= HEALTH CHECK =================
@@ -74,12 +74,11 @@ app.get("/api/health", async (req, res) => {
   }
 
   res.json({
-    status: "ok",
+    status: mongoose.connection.readyState === 1 ? "ok" : "degraded",
     message: "CareerLaunch MERN API is running",
     database: {
       status: dbStatus,
       connected: mongoose.connection.readyState === 1,
-      uri: MONGODB_URI.replace(/\/\/([^:]+):([^@]+)@/, "//***:***@"),
       counts,
     },
   });
