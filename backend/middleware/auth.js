@@ -1,7 +1,8 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 
-const JWT_SECRET = process.env.JWT_SECRET || "careerlaunch_super_secret_jwt_key_2026";
+const { jwtSecret } = require("../lib/runtimeConfig");
+const JWT_SECRET = jwtSecret();
 
 // Verify JWT token from Authorization: Bearer <token>
 async function verifyToken(req, res, next) {

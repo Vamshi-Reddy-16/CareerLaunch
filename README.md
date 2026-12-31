@@ -162,3 +162,7 @@ When presenting this project for evaluation or viva:
 4. **Student Profile Update**:
    - Log back into the student account, navigate to `/profile`, add a new skill tag (e.g. *Docker*), and click **Save Changes**.
    - Refresh the page to prove that the update persisted in MongoDB.
+
+### Deployment boundary
+
+The seeded accounts and default JWT key are intentionally for local demos only. With `NODE_ENV=production`, a unique JWT secret of at least 32 characters is required and demo seeding is disabled. Existing demo accounts in a reused database are not automatically removed: use a separate database with deliberately provisioned accounts and rotate any demo credentials before deployment. Seeding will refuse an existing account role conflict rather than promote a student.

@@ -7,10 +7,12 @@ const SavedJob = require("./models/SavedJob");
 const Application = require("./models/Application");
 const Profile = require("./models/Profile");
 const jobsData = require("./data/jobs.json");
+const { assertDemoSeedAllowed, requireDemoRole } = require("./lib/runtimeConfig");
 
 const MONGODB_URI = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/careerlaunch";
 
 async function seedDatabase() {
+  assertDemoSeedAllowed();
   console.log("--> Checking & Seeding MongoDB Data...");
 
   // 1. Seed or Verify Demo Admin Account
@@ -26,11 +28,7 @@ async function seedDatabase() {
     });
     console.log("   [+] Admin account seeded:", adminEmail);
   } else {
-    // Ensure admin role is enforced
-    if (adminUser.role !== "admin") {
-      adminUser.role = "admin";
-      await adminUser.save();
-    }
+    requireDemoRole(adminUser, "admin");
   }
 
   // 2. Seed or Verify Demo Student Account
@@ -46,6 +44,8 @@ async function seedDatabase() {
     });
     console.log("   [+] Student demo account seeded:", studentEmail);
   }
+
+  requireDemoRole(studentUser, "student");
 
   // 3. Seed Profile for Student
   let studentProfile = await Profile.findOne({ user: studentUser._id });
