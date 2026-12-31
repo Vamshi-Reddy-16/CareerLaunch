@@ -13,6 +13,7 @@ const Application = require("./models/Application");
 const Profile = require("./models/Profile");
 const { verifyToken, requireAdmin } = require("./middleware/auth");
 const seedDatabase = require("./seed");
+const { buildJobFilter } = require("./lib/jobFilters");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -264,29 +265,9 @@ app.put("/api/profile", verifyToken, async (req, res) => {
 // GET /api/jobs - Fetch jobs from MongoDB with search and filtering
 app.get("/api/jobs", async (req, res) => {
   try {
-    const { q, category, type, location } = req.query;
-    const filter = {};
-
-    if (q) {
-      const term = q.trim();
-      filter.$or = [
-        { title: { $regex: term, $options: "i" } },
-        { company: { $regex: term, $options: "i" } },
-        { skills: { $regex: term, $options: "i" } },
-      ];
-    }
-
-    if (category && category !== "All") {
-      filter.category = category;
-    }
-
-    if (type && type !== "All") {
-      filter.type = type;
-    }
-
-    if (location && location !== "All") {
-      filter.location = location;
-    }
+    let filter;
+    try { filter = buildJobFilter(req.query); }
+    catch (err) { return res.status(400).json({ error: err.message }); }
 
     const results = await Job.find(filter).sort({ createdAt: -1 });
 
