@@ -166,3 +166,5 @@ When presenting this project for evaluation or viva:
 ### Deployment boundary
 
 The seeded accounts and default JWT key are intentionally for local demos only. With `NODE_ENV=production`, a unique JWT secret of at least 32 characters is required and demo seeding is disabled. Existing demo accounts in a reused database are not automatically removed: use a separate database with deliberately provisioned accounts and rotate any demo credentials before deployment. Seeding will refuse an existing account role conflict rather than promote a student.
+
+Run `node --test backend/tests/*.test.js` from the repository root for dependency-free validation and runtime-configuration tests. These checks do not require MongoDB and do not replace a full MERN integration test.
